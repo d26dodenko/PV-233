@@ -1,0 +1,57 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+default:
+  image: node:22-bookworm
+
+stages:
+  - verify
+  - build
+
+backend_lint:
+  stage: verify
+  script:
+    - cd backend
+    - npm ci --no-audit
+    - npm run lint
+
+backend_tests:
+  stage: verify
+  services:
+    - mongo:7
+  variables:
+    MONGO_TEST_URI: mongodb://mongo:27017
+  script:
+    - cd backend
+    - npm ci --no-audit
+    - npm run test:coverage
+  coverage: '/All files\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*([\d.]+)/'
+  artifacts:
+    when: always
+    paths:
+      - backend/coverage/
+      - backend/junit.xml
+    reports:
+      junit: backend/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/coverage/cobertura-coverage.xml
+
+backend_audit:
+  stage: verify
+  script:
+    - cd backend
+    - npm audit --audit-level=critical
+
+build:
+  stage: build
+  dependencies: []
+  script:
+    - tar -czf backend.tar.gz -C backend app.js index.js config controller middleware models routes package.json package-lock.json vercel.json
+  artifacts:
+    paths:
+      - backend.tar.gz
