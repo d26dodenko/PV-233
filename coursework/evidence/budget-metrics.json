@@ -1,0 +1,29 @@
+{
+  "project": "Учёт расходов",
+  "loc": 34,
+  "sloc": 27,
+  "complexity": {
+    "summarize": 6,
+    "Entry": 5,
+    "__post_init__": 4
+  },
+  "coverage": {
+    "covered_lines": 26,
+    "num_statements": 26,
+    "percent_covered": 100.0,
+    "percent_covered_display": "100",
+    "missing_lines": 0,
+    "excluded_lines": 0,
+    "percent_statements_covered": 100.0,
+    "percent_statements_covered_display": "100",
+    "num_branches": 14,
+    "num_partial_branches": 0,
+    "covered_branches": 14,
+    "missing_branches": 0,
+    "percent_branches_covered": 100.0,
+    "percent_branches_covered_display": "100"
+  },
+  "known_defects": 0,
+  "defect_scope": "только выполненный набор тестов",
+  "reaction_time": null
+}

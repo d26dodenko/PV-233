@@ -1,0 +1,277 @@
+
+> krasnobrizh-api-lab@1.0.0 test:api
+> newman run coursework/api/LabAPI_Krasnobrizh.postman_collection.json -e coursework/api/local.postman_environment.json --reporters cli,json --reporter-json-export artifacts/newman-raw.json --timeout-request 15000
+
+newman
+
+LabAPI_Krasnobrizh
+
+❏ Health
+↳ BK-01 Health probe
+  GET https://restful-booker.herokuapp.com/ping [201 Created, 747B, 603ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+❏ Auth
+↳ BK-02 Issue access token
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 770B, 178ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Token is a string
+
+↳ BK-03 Reject wrong username
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 771B, 183ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Authentication denied
+
+↳ BK-04 Reject wrong password
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 771B, 166ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Authentication denied
+
+❏ Booking
+↳ BK-05 Create trip
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 957B, 166ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Payload round trip
+
+↳ BK-06 Find booking by surname
+  GET https://restful-booker.herokuapp.com/booking?lastname=Krasnobrizh [200 OK, 766B, 161ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Created booking found
+
+↳ BK-07 Read trip
+  GET https://restful-booker.herokuapp.com/booking/691 [200 OK, 929B, 162ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Surname preserved
+
+↳ BK-08 Replace trip
+  PUT https://restful-booker.herokuapp.com/booking/691 [200 OK, 929B, 167ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Price replaced
+
+↳ BK-09 Change extras
+  PATCH https://restful-booker.herokuapp.com/booking/691 [200 OK, 923B, 171ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Extras updated
+
+↳ BK-10 Read persisted update
+  GET https://restful-booker.herokuapp.com/booking/691 [200 OK, 919B, 187ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+  ✓  Both changes persisted
+
+↳ BK-11 Unauthenticated update
+  PUT https://restful-booker.herokuapp.com/booking/691 [403 Forbidden, 751B, 164ms]
+  ✓  HTTP 403
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-12 Forged token
+  PATCH https://restful-booker.herokuapp.com/booking/691 [403 Forbidden, 751B, 179ms]
+  ✓  HTTP 403
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-13 Unknown id
+  GET https://restful-booker.herokuapp.com/booking/2147483647 [404 Not Found, 751B, 180ms]
+  ✓  HTTP 404
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-14 Broken JSON
+  POST https://restful-booker.herokuapp.com/booking [400 Bad Request, 756B, 170ms]
+  ✓  HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-15 Price is a string
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 954B, 160ms]
+  1. HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-16 Cleanup: Price is a string
+  DELETE https://restful-booker.herokuapp.com/booking/712 [201 Created, 751B, 169ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-17 Required fields missing
+  POST https://restful-booker.herokuapp.com/booking [500 Internal Server Error, 781B, 165ms]
+  2. HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-18 Cleanup: Required fields missing
+
+↳ BK-19 Empty names
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 940B, 166ms]
+  3. HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-20 Cleanup: Empty names
+  DELETE https://restful-booker.herokuapp.com/booking/719 [201 Created, 751B, 166ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-21 Long surname 1200 chars
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 2.15kB, 172ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-22 Cleanup: Long surname 1200 chars
+  DELETE https://restful-booker.herokuapp.com/booking/723 [201 Created, 751B, 167ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-23 Zero price
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 955B, 167ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-24 Cleanup: Zero price
+  DELETE https://restful-booker.herokuapp.com/booking/726 [201 Created, 751B, 165ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-25 Negative price
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 958B, 167ms]
+  4. HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-26 Cleanup: Negative price
+  DELETE https://restful-booker.herokuapp.com/booking/730 [201 Created, 751B, 466ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-27 Large price
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 956B, 180ms]
+  ✓  HTTP 200
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-28 Cleanup: Large price
+  DELETE https://restful-booker.herokuapp.com/booking/733 [201 Created, 743B, 161ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-29 Reversed stay
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 949B, 160ms]
+  5. HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-30 Cleanup: Reversed stay
+  DELETE https://restful-booker.herokuapp.com/booking/736 [201 Created, 743B, 162ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-31 Invalid date
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 949B, 167ms]
+  6. HTTP 400
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-32 Cleanup: Invalid date
+  DELETE https://restful-booker.herokuapp.com/booking/738 [201 Created, 747B, 159ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-33 Delete own trip
+  DELETE https://restful-booker.herokuapp.com/booking/691 [201 Created, 747B, 177ms]
+  ✓  HTTP 201
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-34 Read deleted trip
+  GET https://restful-booker.herokuapp.com/booking/691 [404 Not Found, 751B, 173ms]
+  ✓  HTTP 404
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+↳ BK-35 Repeat delete
+  DELETE https://restful-booker.herokuapp.com/booking/691 [405 Method Not Allowed, 771B, 163ms]
+  ✓  HTTP 405
+  ✓  Response within 5 seconds
+  ✓  Response body present
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 34 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 34 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                 18 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                111 │                  6 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 6.8s                                          │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 4.03kB (approx)                              │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 190ms [min: 159ms, max: 603ms, s.d.: 87ms] │
+└───────────────────────────────────────────────────────────────────┘
+
+[31m  # [39m[31m failure        [39m[31m detail                                                [39m
+[90m    [39m[90m                [39m[90m                                                       [39m
+ 1.  AssertionError  HTTP 400
+                     expected response to have status code 400 but got 200
+                     at assertion:0 in test-script
+                     inside "Booking / BK-15 Price is a string"
+[90m    [39m[90m                [39m[90m                                                       [39m
+ 2.  AssertionError  HTTP 400
+                     expected response to have status code 400 but got 500
+                     at assertion:0 in test-script
+                     inside "Booking / BK-17 Required fields missing"
+[90m    [39m[90m                [39m[90m                                                       [39m
+ 3.  AssertionError  HTTP 400
+                     expected response to have status code 400 but got 200
+                     at assertion:0 in test-script
+                     inside "Booking / BK-19 Empty names"
+[90m    [39m[90m                [39m[90m                                                       [39m
+ 4.  AssertionError  HTTP 400
+                     expected response to have status code 400 but got 200
+                     at assertion:0 in test-script
+                     inside "Booking / BK-25 Negative price"
+[90m    [39m[90m                [39m[90m                                                       [39m
+ 5.  AssertionError  HTTP 400
+                     expected response to have status code 400 but got 200
+                     at assertion:0 in test-script
+                     inside "Booking / BK-29 Reversed stay"
+[90m    [39m[90m                [39m[90m                                                       [39m
+ 6.  AssertionError  HTTP 400
+                     expected response to have status code 400 but got 200
+                     at assertion:0 in test-script
+                     inside "Booking / BK-31 Invalid date"

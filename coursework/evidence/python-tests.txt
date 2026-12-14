@@ -1,0 +1,88 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0 -- /home/hoshibatista/university/PV-233/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/hoshibatista/university/PV-233
+configfile: pyproject.toml
+testpaths: coursework/tests/unit, coursework/tests/integration
+plugins: playwright-0.10.0, cov-7.1.0
+collecting ... collected 62 items
+
+coursework/tests/unit/test_budget.py::test_budget_states[entries0-0-0-exact] PASSED [  1%]
+coursework/tests/unit/test_budget.py::test_budget_states[entries1-1-0-within] PASSED [  3%]
+coursework/tests/unit/test_budget.py::test_budget_states[entries2-100-101-over] PASSED [  4%]
+coursework/tests/unit/test_budget.py::test_budget_states[entries3-100-100-exact] PASSED [  6%]
+coursework/tests/unit/test_budget.py::test_budget_states[entries4-100-99-within] PASSED [  8%]
+coursework/tests/unit/test_budget.py::test_category_normalization PASSED [  9%]
+coursework/tests/unit/test_budget.py::test_entry_validation[ -1-ValueError] PASSED [ 11%]
+coursework/tests/unit/test_budget.py::test_entry_validation[a-0-ValueError] PASSED [ 12%]
+coursework/tests/unit/test_budget.py::test_entry_validation[a--1-ValueError] PASSED [ 14%]
+coursework/tests/unit/test_budget.py::test_entry_validation[a-True-TypeError] PASSED [ 16%]
+coursework/tests/unit/test_budget.py::test_entry_validation[a-1.1-TypeError] PASSED [ 17%]
+coursework/tests/unit/test_budget.py::test_limit_validation[-1] PASSED   [ 19%]
+coursework/tests/unit/test_budget.py::test_limit_validation[True] PASSED [ 20%]
+coursework/tests/unit/test_budget.py::test_limit_validation[100] PASSED  [ 22%]
+coursework/tests/unit/test_budget.py::test_limit_validation[1.5] PASSED  [ 24%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-01] PASSED  [ 25%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-02] PASSED  [ 27%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-03] PASSED  [ 29%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-04] PASSED  [ 30%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-05] PASSED  [ 32%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-06] PASSED  [ 33%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-07] PASSED  [ 35%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-08] PASSED  [ 37%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-09] PASSED  [ 38%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-10] PASSED  [ 40%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-11] PASSED  [ 41%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-12] PASSED  [ 43%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-13] PASSED  [ 45%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-14] PASSED  [ 46%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-15] PASSED  [ 48%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-16] PASSED  [ 50%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-17] PASSED  [ 51%]
+coursework/tests/unit/test_delivery.py::test_tariff_table[DL-18] PASSED  [ 53%]
+coursework/tests/unit/test_delivery.py::test_invalid_before_free_threshold[-0.01-0] PASSED [ 54%]
+coursework/tests/unit/test_delivery.py::test_invalid_before_free_threshold[0--0.01] PASSED [ 56%]
+coursework/tests/unit/test_delivery.py::test_invalid_before_free_threshold[-1--1] PASSED [ 58%]
+coursework/tests/unit/test_delivery.py::test_invalid_before_free_threshold[6000--1] PASSED [ 59%]
+coursework/tests/unit/test_delivery.py::test_discount_relation[0] PASSED [ 61%]
+coursework/tests/unit/test_delivery.py::test_discount_relation[5.001] PASSED [ 62%]
+coursework/tests/unit/test_delivery.py::test_discount_relation[20] PASSED [ 64%]
+coursework/tests/unit/test_delivery.py::test_discount_relation[200] PASSED [ 66%]
+coursework/tests/unit/test_delivery.py::test_characterize_nonfinite_input PASSED [ 67%]
+coursework/tests/unit/test_shop.py::test_catalog_search[-4] PASSED       [ 69%]
+coursework/tests/unit/test_shop.py::test_catalog_search[\u041a\u041e\u041c\u041f\u0410\u0421-1] PASSED [ 70%]
+coursework/tests/unit/test_shop.py::test_catalog_search[\u043d\u0435\u0442-0] PASSED [ 72%]
+coursework/tests/unit/test_shop.py::test_catalog_search[\u0422\u0435\u0440\u043c\u043e\u0441-1] PASSED [ 74%]
+coursework/tests/unit/test_shop.py::test_server_totals[cart0-0] PASSED   [ 75%]
+coursework/tests/unit/test_shop.py::test_server_totals[cart1-1200] PASSED [ 77%]
+coursework/tests/unit/test_shop.py::test_server_totals[cart2-48000] PASSED [ 79%]
+coursework/tests/unit/test_shop.py::test_server_totals[cart3-7800] PASSED [ 80%]
+coursework/tests/unit/test_shop.py::test_rejected_cart[cart0] PASSED     [ 82%]
+coursework/tests/unit/test_shop.py::test_rejected_cart[cart1] PASSED     [ 83%]
+coursework/tests/unit/test_shop.py::test_rejected_cart[cart2] PASSED     [ 85%]
+coursework/tests/unit/test_shop.py::test_rejected_cart[cart3] PASSED     [ 87%]
+coursework/tests/unit/test_shop.py::test_rejected_cart[cart4] PASSED     [ 88%]
+coursework/tests/unit/test_shop.py::test_rejected_cart[cart5] PASSED     [ 90%]
+coursework/tests/integration/test_http.py::test_full_purchase PASSED     [ 91%]
+coursework/tests/integration/test_http.py::test_auth_validation PASSED   [ 93%]
+coursework/tests/integration/test_http.py::test_guest_redirect[/cart] PASSED [ 95%]
+coursework/tests/integration/test_http.py::test_guest_redirect[/orders] PASSED [ 96%]
+coursework/tests/integration/test_http.py::test_csrf_and_quantity PASSED [ 98%]
+coursework/tests/integration/test_http.py::test_search_isolation_and_persistence PASSED [100%]
+
+- generated xml file: /home/hoshibatista/university/PV-233/coursework/evidence/pytest.xml -
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.11-final-0 _______________
+
+Name                              Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------
+coursework/budget/ledger.py          26      0     14      0   100%
+coursework/delivery/tariff.py        15      0     12      0   100%
+coursework/trailshop/app.py         114      3     20      1    97%   154-157
+coursework/trailshop/domain.py       12      0      6      0   100%
+coursework/trailshop/storage.py      15      0      0      0   100%
+-----------------------------------------------------------------------------
+TOTAL                               182      3     52      1    98%
+Coverage JSON written to file artifacts/coverage.json
+Required test coverage of 80.0% reached. Total coverage: 98.29%
+============================== 62 passed in 1.76s ==============================

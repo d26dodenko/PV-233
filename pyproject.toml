@@ -1,0 +1,17 @@
+[project]
+name = "krasnobrizh-coursework"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["flask>=3.1,<4", "waitress>=3,<4"]
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.11", "bandit>=1.8", "radon>=6", "playwright>=1.50", "pytest-playwright>=0.7", "markdown-it-py>=4"]
+[tool.pytest.ini_options]
+testpaths = ["coursework/tests/unit", "coursework/tests/integration"]
+pythonpath = ["."]
+[tool.coverage.run]
+source = ["coursework/delivery", "coursework/budget", "coursework/trailshop"]
+branch = true
+[tool.coverage.report]
+fail_under = 80
+[tool.ruff]
+line-length = 100

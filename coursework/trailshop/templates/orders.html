@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<p class="eyebrow">03 / СКОРО В ДОРОГУ</p><h1>Мои заказы</h1>{% for order in orders %}<article class="line"><h2>Заказ № {{ order.id }} принят</h2><p>{{ order.total }} ₽ · {{ order.address }}</p><p>Статус: подготовка к отправке</p></article>{% else %}<p>Заказов пока нет</p>{% endfor %}{% endblock %}

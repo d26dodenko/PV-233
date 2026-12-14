@@ -1,0 +1,20 @@
+[
+  {
+    "gate": "unit-failure",
+    "returncode": 1,
+    "build_allowed": false,
+    "output": "============================= test session starts ==============================\nplatform linux -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/tmpev9mogvb\nplugins: playwright-0.10.0, cov-7.1.0\ncollected 1 item\n\ntest_broken.py F                                                         [100%]\n\n=================================== FAILURES ===================================\n_________________________________ test_broken __________________________________\n\n    def test_broken():\n>       assert 1 == 2\nE       assert 1 == 2\n\ntest_broken.py:2: AssertionError\n=========================== short test summary info ============================\nFAILED test_broken.py::test_broken - assert 1 == 2\n============================== 1 failed in 0.02s ===============================\n"
+  },
+  {
+    "gate": "coverage-under-80",
+    "returncode": 1,
+    "build_allowed": false,
+    "output": "============================= test session starts ==============================\nplatform linux -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/tmpev9mogvb\nplugins: playwright-0.10.0, cov-7.1.0\ncollected 1 item\n\ntest_sample.py .\nERROR: Coverage failure: total of 75 is less than fail-under=80\n                                                                         [100%]\n\n================================ tests coverage ================================\n_______________ coverage: platform linux, python 3.13.11-final-0 _______________\n\nName        Stmts   Miss  Cover\n-------------------------------\nsample.py       4      1    75%\n-------------------------------\nTOTAL           4      1    75%\nFAIL Required test coverage of 80% not reached. Total coverage: 75.00%\n============================== 1 passed in 0.02s ===============================\n"
+  },
+  {
+    "gate": "critical-vulnerability",
+    "returncode": 1,
+    "build_allowed": false,
+    "output": "Security gate: BLOCK\n"
+  }
+]

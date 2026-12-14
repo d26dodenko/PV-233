@@ -1,0 +1,71 @@
+name: coursework
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm audit --audit-level=critical
+      - run: uv run ruff check coursework
+      - run: mkdir -p artifacts
+      - run: uv run pytest -v --cov --cov-report=xml:artifacts/coverage.xml --cov-report=html:artifacts/html --cov-report=json:artifacts/coverage.json --junitxml=artifacts/pytest.xml
+      - run: uv run bandit -r coursework/trailshop coursework/budget coursework/delivery -f json -o artifacts/bandit.json --exit-zero
+      - run: uv run python coursework/scripts/security_gate.py artifacts/bandit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks
+          path: artifacts/
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -czf candidate.tar.gz coursework pyproject.toml uv.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: candidate.tar.gz
+  integration:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+      - run: tar -xzf candidate.tar.gz
+      - run: uv run pytest coursework/tests/integration -v
+  browser:
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run playwright install --with-deps chromium
+      - run: |
+          uv run python -m coursework.trailshop.app &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5050/ && break || sleep 1; done
+          uv run pytest coursework/tests/e2e -v --browser chromium --screenshot only-on-failure --tracing retain-on-failure --junitxml=artifacts/e2e.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser
+          path: |
+            artifacts/
+            test-results/
+            coursework/evidence/ui-success.png
+  release-candidate:
+    needs: browser
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'All gates passed; candidate may be reviewed'

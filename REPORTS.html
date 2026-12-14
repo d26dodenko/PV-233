@@ -1,0 +1,1471 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Лабораторные · Краснобриж Д. О.</title><style>
+body{font:16px/1.6 Georgia,serif;color:#243b32;background:#f1eee5;margin:0}
+main{max-width:1180px;margin:auto;padding:40px}nav{padding:24px;background:#203c30;color:#fff}
+nav a{color:inherit;margin:10px;display:inline-block}section{background:#fffef9;padding:40px;margin-bottom:32px}
+h1,h2,h3{font-family:Arial,sans-serif;line-height:1.25}h1{font-size:30px;color:#8f4329}
+table{border-collapse:collapse;display:block;overflow:auto;font:14px/1.5 Arial,sans-serif}
+th,td{border:1px solid #bbb;padding:8px;vertical-align:top}th{background:#e2e8db}
+a{color:#8f4329}pre{white-space:pre-wrap;background:#eef0e8;padding:18px}code{font-size:13px}
+.source{font:12px Arial;color:#747568}@media print{body{background:white}nav{display:none}main{padding:0}section{break-before:page;padding:0}table{font-size:10px}a{color:inherit}}
+</style><nav><a href="#report-1">Laba-1: report</a> <a href="#report-2">Laba-2: report</a> <a href="#report-3">Laba-2: results</a> <a href="#report-4">Laba-3: report</a> <a href="#report-5">Laba-1: report</a> <a href="#report-6">Total: report</a> <a href="#report-7">Total: technical-specification</a> <a href="#report-8">Total: kanban</a></nav><main><section id="report-1"><p class="source">TestingPS/Laba-1/report.md</p><h1>Доставка: проверка тарифной сетки</h1>
+<p>Краснобриж Дмитрий Олегович, ПВ-233. Лабораторная №1 по тестированию ПО.<br />
+Цель: проверить готовую функцию с помощью классов эквивалентности, граничных
+значений и соотношений между результатами.</p>
+<h2>Контракт</h2>
+<p>Вход: сумма заказа, расстояние, признак premium. Выход: стоимость доставки.
+Отрицательные сумма или расстояние дают ValueError, в том числе при бесплатном
+заказе. От 5000 рублей тариф равен нулю. Иначе до 5 км включительно — 200,
+до 20 км включительно — 500, дальше — 500 + 30 × (км − 20). Premium делит
+стоимость пополам. Исходная функция из задания сохранена в tariff.py.</p>
+<p>Эквивалентные классы суммы: &lt;0, [0;5000), ≥5000. Расстояния: &lt;0, [0;5],
+(5;20], &gt;20. Premium имеет два значения. Контракт задания не определяет
+строки, None, bool вместо чисел и NaN/Infinity; они вынесены в ограничения.</p>
+<h2>Тест-кейсы</h2>
+<p>Предусловие для всех строк: установлен Python, функция импортируется,
+состояние отсутствует. Шаг: вызвать функцию с тремя указанными аргументами.
+Фактические результаты: все строки PASS, см. evidence/python-tests.txt.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Тип</th>
+<th style="text-align:right">Сумма</th>
+<th style="text-align:right">Км</th>
+<th>Premium</th>
+<th style="text-align:right">Ожидается</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DL-01</td>
+<td>Граница</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>нет</td>
+<td style="text-align:right">200</td>
+</tr>
+<tr>
+<td>DL-02</td>
+<td>Позитивный</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4.99</td>
+<td>нет</td>
+<td style="text-align:right">200</td>
+</tr>
+<tr>
+<td>DL-03</td>
+<td>Граница</td>
+<td style="text-align:right">2500</td>
+<td style="text-align:right">5</td>
+<td>нет</td>
+<td style="text-align:right">200</td>
+</tr>
+<tr>
+<td>DL-04</td>
+<td>Граница</td>
+<td style="text-align:right">2500</td>
+<td style="text-align:right">5.01</td>
+<td>нет</td>
+<td style="text-align:right">500</td>
+</tr>
+<tr>
+<td>DL-05</td>
+<td>Граница</td>
+<td style="text-align:right">2500</td>
+<td style="text-align:right">19.99</td>
+<td>нет</td>
+<td style="text-align:right">500</td>
+</tr>
+<tr>
+<td>DL-06</td>
+<td>Граница</td>
+<td style="text-align:right">2500</td>
+<td style="text-align:right">20</td>
+<td>нет</td>
+<td style="text-align:right">500</td>
+</tr>
+<tr>
+<td>DL-07</td>
+<td>Граница</td>
+<td style="text-align:right">2500</td>
+<td style="text-align:right">20.01</td>
+<td>нет</td>
+<td style="text-align:right">500.30</td>
+</tr>
+<tr>
+<td>DL-08</td>
+<td>Позитивный</td>
+<td style="text-align:right">2500</td>
+<td style="text-align:right">21</td>
+<td>нет</td>
+<td style="text-align:right">530</td>
+</tr>
+<tr>
+<td>DL-09</td>
+<td>Граница</td>
+<td style="text-align:right">4999.99</td>
+<td style="text-align:right">40</td>
+<td>нет</td>
+<td style="text-align:right">1100</td>
+</tr>
+<tr>
+<td>DL-10</td>
+<td>Бесплатная</td>
+<td style="text-align:right">5000</td>
+<td style="text-align:right">40</td>
+<td>нет</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>DL-11</td>
+<td>Бесплатная</td>
+<td style="text-align:right">5000.01</td>
+<td style="text-align:right">40</td>
+<td>нет</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>DL-12</td>
+<td>Бесплатная + premium</td>
+<td style="text-align:right">5000</td>
+<td style="text-align:right">0</td>
+<td>да</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>DL-13</td>
+<td>Premium</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td>да</td>
+<td style="text-align:right">100</td>
+</tr>
+<tr>
+<td>DL-14</td>
+<td>Premium</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">5</td>
+<td>да</td>
+<td style="text-align:right">100</td>
+</tr>
+<tr>
+<td>DL-15</td>
+<td>Premium</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">5.01</td>
+<td>да</td>
+<td style="text-align:right">250</td>
+</tr>
+<tr>
+<td>DL-16</td>
+<td>Premium</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">20</td>
+<td>да</td>
+<td style="text-align:right">250</td>
+</tr>
+<tr>
+<td>DL-17</td>
+<td>Premium</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">21</td>
+<td>да</td>
+<td style="text-align:right">265</td>
+</tr>
+<tr>
+<td>DL-18</td>
+<td>Бесплатная</td>
+<td style="text-align:right">6000</td>
+<td style="text-align:right">80</td>
+<td>да</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>NEG-01</td>
+<td>Негативный</td>
+<td style="text-align:right">−0.01</td>
+<td style="text-align:right">0</td>
+<td>нет</td>
+<td style="text-align:right">ValueError</td>
+</tr>
+<tr>
+<td>NEG-02</td>
+<td>Негативный</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">−0.01</td>
+<td>нет</td>
+<td style="text-align:right">ValueError</td>
+</tr>
+<tr>
+<td>NEG-03</td>
+<td>Негативный</td>
+<td style="text-align:right">−1</td>
+<td style="text-align:right">−1</td>
+<td>нет</td>
+<td style="text-align:right">ValueError</td>
+</tr>
+<tr>
+<td>NEG-04</td>
+<td>Приоритет валидации</td>
+<td style="text-align:right">6000</td>
+<td style="text-align:right">−1</td>
+<td>нет</td>
+<td style="text-align:right">ValueError</td>
+</tr>
+</tbody>
+</table>
+<p>Дополнительно четыре проверки сравнивают premium и обычный тариф для одного
+набора входов. Их назначение — проверить скидку на всех тарифных интервалах.
+Ещё одна характеризационная проверка показывает: NaN расстояния распространяется
+в результат вместо исключения. Она фиксирует наблюдение и не объявляет его
+одобренным бизнес-правилом. Всего 27 автотестов доставки.</p>
+<h2>Выполнение и вывод</h2>
+<p>Из корня: <code>uv run pytest coursework/tests/unit/test_delivery.py -v</code>.
+В полном прогоне выполнены все тесты, 100% строк и ветвей данного модуля.
+Покрытие не исключает отсутствующих требований: денежное округление,
+конечность чисел, верхние пределы расстояния следует согласовать отдельно.
+На этапе анализа тесты выявляют неоднозначности, при реализации ловят ошибки
+границ, при сопровождении обнаруживают регрессии. Корректность алгоритма —
+часть качества; удобство и скорость работы эта лабораторная не измеряет.</p>
+</section><section id="report-2"><p class="source">TestingPS/Laba-2/report.md</p><h1>API-проверки бронирования поездки</h1>
+<p>Краснобриж Дмитрий Олегович, ПВ-233. Лабораторная по интеграционному и API-
+тестированию. Исходный файл Laba-2.md содержит заголовок №3; нумерация каталога
+сохранена по репозиторию. Цель — проверить цепочку REST-запросов и отдельно
+зафиксировать качество валидации публичного сервиса.</p>
+<p>Объект — Restful-Booker: https://restful-booker.herokuapp.com,
+документация: https://restful-booker.herokuapp.com/apidoc/index.html.
+GET /ping проверяет доступность; POST /auth выдаёт token; GET /booking
+перечисляет ID; GET /booking/{id} читает запись; POST создаёт; PUT заменяет;
+PATCH меняет отдельные поля; DELETE удаляет. Все восемь маршрутов покрыты.</p>
+<p>Коллекция LabAPI_Krasnobrizh содержит папки Health, Auth, Booking и 35 запросов.
+Окружение задаёт baseUrl, token, bookingId, probeId. Получение token и bookingid
+автоматизировано. У запросов есть описание, статус, лимит времени и проверка
+непустого ответа; позитивная цепочка дополнена семантическими проверками полей
+и повторного чтения. Отрицательные и граничные примеры отделены от lifecycle,
+чтобы не менять основной объект. Принятые сервисом некорректные записи
+удаляются отдельным cleanup по возвращённому ID. При отсутствии probeId
+cleanup пропускается, произвольные чужие записи не удаляются.</p>
+<p>Полная таблица кейсов, входов, ожидаемых/фактических кодов, расхождений и
+баг-репорты находятся в <a href="TestingPS/Laba-2/results.md">results.md</a>. Исходные ответы без token —
+coursework/evidence/booker-results.json. Протокол Newman — newman-console.txt.
+В прогоне выполнены 34 из 35 запросов: один cleanup пропущен, поскольку сервис
+не создал запись. Получено 111 assertions, 6 failed. Это результат проверки
+сервиса, а не неисправность передачи переменных.</p>
+<h2>Воспроизведение</h2>
+<pre><code class="language-bash">uv run python coursework/api/build_collection.py
+npm ci
+npm run test:api
+uv run python coursework/api/summarize.py
+</code></pre>
+<p>Команда Newman возвращает ненулевой код при найденных расхождениях; не добавлять
+--suppress-exit-code и не менять ожидания ради PASS. Поведение общего публичного
+стенда со временем меняется. Фактический результат всегда относится к конкретному
+прогону. Ожидания бизнес-валидации отделены от документированных особенностей
+HTTP-кодов в results.md.</p>
+<p>Для Postman: импортировать collection и environment из coursework/api,
+выбрать окружение, Run collection → Run. Переменные передаются автоматически.
+Сохранить скриншот итогов и раскрытых ошибок. GUI Collection Runner здесь
+не запускался; обязательный скриншот остаётся внешним шагом. Консольный прогон
+сохранён и не выдаётся за Postman GUI.</p>
+<p>Вывод: позитивный жизненный цикл работает; шесть проверок выявляют отсутствие
+валидации и необработанную серверную ошибку. Важнее сохранить эти наблюдения,
+чем получить зелёный статус путём ослабления ожидаемых результатов.</p>
+</section><section id="report-3"><p class="source">TestingPS/Laba-2/results.md</p><h1>Протокол Restful-Booker</h1>
+<p>Краснобриж Дмитрий Олегович, ПВ-233. Реальный прогон Newman; ответы сохранены без токена.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Запрос</th>
+<th>Тип</th>
+<th>Вход</th>
+<th>Ожидалось</th>
+<th>Получено</th>
+<th>Итог</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BK-01</td>
+<td>GET /ping</td>
+<td>positive</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-02</td>
+<td>POST /auth</td>
+<td>positive</td>
+<td>{&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;password123&quot;}</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-03</td>
+<td>POST /auth</td>
+<td>negative</td>
+<td>{&quot;username&quot;: &quot;invalid&quot;, &quot;password&quot;: &quot;password123&quot;}</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-04</td>
+<td>POST /auth</td>
+<td>negative</td>
+<td>{&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;invalid&quot;}</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-05</td>
+<td>POST /booking</td>
+<td>positive</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 675, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-06-18… (полностью в cases.json)</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-06</td>
+<td>GET /booking?lastname=Krasnobrizh</td>
+<td>positive</td>
+<td>—</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-07</td>
+<td>GET /booking/{{bookingId}}</td>
+<td>positive</td>
+<td>—</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-08</td>
+<td>PUT /booking/{{bookingId}}</td>
+<td>positive</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 810, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-06-18… (полностью в cases.json)</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-09</td>
+<td>PATCH /booking/{{bookingId}}</td>
+<td>positive</td>
+<td>{&quot;additionalneeds&quot;: &quot;Dinner&quot;}</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-10</td>
+<td>GET /booking/{{bookingId}}</td>
+<td>positive</td>
+<td>—</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-11</td>
+<td>PUT /booking/{{bookingId}}</td>
+<td>negative</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 810, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-06-18… (полностью в cases.json)</td>
+<td>403</td>
+<td>403</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-12</td>
+<td>PATCH /booking/{{bookingId}}</td>
+<td>negative</td>
+<td>{&quot;totalprice&quot;: 1}</td>
+<td>403</td>
+<td>403</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-13</td>
+<td>GET /booking/2147483647</td>
+<td>negative</td>
+<td>—</td>
+<td>404</td>
+<td>404</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-14</td>
+<td>POST /booking</td>
+<td>negative</td>
+<td>&quot;{&quot;firstname&quot;:&quot;</td>
+<td>400</td>
+<td>400</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-15</td>
+<td>POST /booking</td>
+<td>negative</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: &quot;wrong&quot;, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-0… (полностью в cases.json)</td>
+<td>400</td>
+<td>200</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>BK-16</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-17</td>
+<td>POST /booking</td>
+<td>negative</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;}</td>
+<td>400</td>
+<td>500</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>BK-19</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;&quot;, &quot;lastname&quot;: &quot;&quot;, &quot;totalprice&quot;: 675, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-06-18&quot;}, &quot;additionalne… (полностью в cases.json)</td>
+<td>400</td>
+<td>200</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>BK-20</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-21</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK… (полностью в cases.json)</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-22</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-23</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 0, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-06-18&quot;}… (полностью в cases.json)</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-24</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-25</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: -675, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;2027-06-1… (полностью в cases.json)</td>
+<td>400</td>
+<td>200</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>BK-26</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-27</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 1000000000, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-11&quot;, &quot;checkout&quot;: &quot;202… (полностью в cases.json)</td>
+<td>200</td>
+<td>200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-28</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-29</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 675, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;2027-06-18&quot;, &quot;checkout&quot;: &quot;2027-06-11… (полностью в cases.json)</td>
+<td>400</td>
+<td>200</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>BK-30</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-31</td>
+<td>POST /booking</td>
+<td>boundary</td>
+<td>{&quot;firstname&quot;: &quot;Dmitry&quot;, &quot;lastname&quot;: &quot;Krasnobrizh&quot;, &quot;totalprice&quot;: 675, &quot;depositpaid&quot;: false, &quot;bookingdates&quot;: {&quot;checkin&quot;: &quot;June someday&quot;, &quot;checkout&quot;: &quot;bad-date… (полностью в cases.json)</td>
+<td>400</td>
+<td>200</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>BK-32</td>
+<td>DELETE /booking/{{probeId}}</td>
+<td>cleanup</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-33</td>
+<td>DELETE /booking/{{bookingId}}</td>
+<td>positive</td>
+<td>—</td>
+<td>201</td>
+<td>201</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-34</td>
+<td>GET /booking/{{bookingId}}</td>
+<td>negative</td>
+<td>—</td>
+<td>404</td>
+<td>404</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BK-35</td>
+<td>DELETE /booking/{{bookingId}}</td>
+<td>negative</td>
+<td>—</td>
+<td>405</td>
+<td>405</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<h2>Расхождения и баг-репорты</h2>
+<p>Ожидания 400 для бизнес-валидации — критерии качества клиента, а не утверждение, что все они обещаны документацией. Коды POST=200, DELETE=201 и ping=201 приняты как особенности данного учебного API.</p>
+<h3>BK-15: Price is a string</h3>
+<p>Шаги: POST на /booking, тело из cases.json (BK-15). Авторизация для создания не требуется.
+Ожидание: HTTP 400, запись с некорректными данными не создаётся.
+Факт: HTTP 200. Ответ: <code>{&quot;bookingid&quot;:712,&quot;booking&quot;:{&quot;firstname&quot;:&quot;Dmitry&quot;,&quot;lastname&quot;:&quot;Krasnobrizh&quot;,&quot;totalprice&quot;:null,&quot;depositpaid&quot;:false,&quot;bookingdates&quot;:{&quot;checkin&quot;:&quot;2027-06-11&quot;,&quot;checkout&quot;:&quot;2027-06-18&quot;},&quot;additionalneeds&quot;:&quot;Late arrival&quot;}}</code>.
+Серьёзность: Major (некорректные данные либо необработанная ошибка сервера). Классификация: кандидат в дефект валидации; ограничения учебного сервиса требуют согласования.
+Успешно созданные probe-записи удаляются следующим запросом Cleanup; используется только ID ответа этого запроса.</p>
+<h3>BK-17: Required fields missing</h3>
+<p>Шаги: POST на /booking, тело из cases.json (BK-17). Авторизация для создания не требуется.
+Ожидание: HTTP 400, запись с некорректными данными не создаётся.
+Факт: HTTP 500. Ответ: <code>Internal Server Error</code>.
+Серьёзность: Major (некорректные данные либо необработанная ошибка сервера). Классификация: кандидат в дефект валидации; ограничения учебного сервиса требуют согласования.
+Успешно созданные probe-записи удаляются следующим запросом Cleanup; используется только ID ответа этого запроса.</p>
+<h3>BK-19: Empty names</h3>
+<p>Шаги: POST на /booking, тело из cases.json (BK-19). Авторизация для создания не требуется.
+Ожидание: HTTP 400, запись с некорректными данными не создаётся.
+Факт: HTTP 200. Ответ: <code>{&quot;bookingid&quot;:719,&quot;booking&quot;:{&quot;firstname&quot;:&quot;&quot;,&quot;lastname&quot;:&quot;&quot;,&quot;totalprice&quot;:675,&quot;depositpaid&quot;:false,&quot;bookingdates&quot;:{&quot;checkin&quot;:&quot;2027-06-11&quot;,&quot;checkout&quot;:&quot;2027-06-18&quot;},&quot;additionalneeds&quot;:&quot;Late arrival&quot;}}</code>.
+Серьёзность: Major (некорректные данные либо необработанная ошибка сервера). Классификация: кандидат в дефект валидации; ограничения учебного сервиса требуют согласования.
+Успешно созданные probe-записи удаляются следующим запросом Cleanup; используется только ID ответа этого запроса.</p>
+<h3>BK-25: Negative price</h3>
+<p>Шаги: POST на /booking, тело из cases.json (BK-25). Авторизация для создания не требуется.
+Ожидание: HTTP 400, запись с некорректными данными не создаётся.
+Факт: HTTP 200. Ответ: <code>{&quot;bookingid&quot;:730,&quot;booking&quot;:{&quot;firstname&quot;:&quot;Dmitry&quot;,&quot;lastname&quot;:&quot;Krasnobrizh&quot;,&quot;totalprice&quot;:-675,&quot;depositpaid&quot;:false,&quot;bookingdates&quot;:{&quot;checkin&quot;:&quot;2027-06-11&quot;,&quot;checkout&quot;:&quot;2027-06-18&quot;},&quot;additionalneeds&quot;:&quot;Late arrival&quot;}}</code>.
+Серьёзность: Major (некорректные данные либо необработанная ошибка сервера). Классификация: кандидат в дефект валидации; ограничения учебного сервиса требуют согласования.
+Успешно созданные probe-записи удаляются следующим запросом Cleanup; используется только ID ответа этого запроса.</p>
+<h3>BK-29: Reversed stay</h3>
+<p>Шаги: POST на /booking, тело из cases.json (BK-29). Авторизация для создания не требуется.
+Ожидание: HTTP 400, запись с некорректными данными не создаётся.
+Факт: HTTP 200. Ответ: <code>{&quot;bookingid&quot;:736,&quot;booking&quot;:{&quot;firstname&quot;:&quot;Dmitry&quot;,&quot;lastname&quot;:&quot;Krasnobrizh&quot;,&quot;totalprice&quot;:675,&quot;depositpaid&quot;:false,&quot;bookingdates&quot;:{&quot;checkin&quot;:&quot;2027-06-18&quot;,&quot;checkout&quot;:&quot;2027-06-11&quot;},&quot;additionalneeds&quot;:&quot;Late arrival&quot;}}</code>.
+Серьёзность: Major (некорректные данные либо необработанная ошибка сервера). Классификация: кандидат в дефект валидации; ограничения учебного сервиса требуют согласования.
+Успешно созданные probe-записи удаляются следующим запросом Cleanup; используется только ID ответа этого запроса.</p>
+<h3>BK-31: Invalid date</h3>
+<p>Шаги: POST на /booking, тело из cases.json (BK-31). Авторизация для создания не требуется.
+Ожидание: HTTP 400, запись с некорректными данными не создаётся.
+Факт: HTTP 200. Ответ: <code>{&quot;bookingid&quot;:738,&quot;booking&quot;:{&quot;firstname&quot;:&quot;Dmitry&quot;,&quot;lastname&quot;:&quot;Krasnobrizh&quot;,&quot;totalprice&quot;:675,&quot;depositpaid&quot;:false,&quot;bookingdates&quot;:{&quot;checkin&quot;:&quot;0NaN-aN-aN&quot;,&quot;checkout&quot;:&quot;0NaN-aN-aN&quot;},&quot;additionalneeds&quot;:&quot;Late arrival&quot;}}</code>.
+Серьёзность: Major (некорректные данные либо необработанная ошибка сервера). Классификация: кандидат в дефект валидации; ограничения учебного сервиса требуют согласования.
+Успешно созданные probe-записи удаляются следующим запросом Cleanup; используется только ID ответа этого запроса.</p>
+<h2>Вывод</h2>
+<p>Позитивная цепочка выполняется с автоматической передачей токена и ID. Отрицательные проверки обнаружили недостаток валидации. Не следует менять ожидаемый 400 на 200 ради зелёного отчёта. Публичный стенд разделяется между пользователями, поэтому ответы следует перепроверять перед защитой.</p>
+<p>Collection Runner GUI здесь не запускался. Для обязательного скриншота импортировать коллекцию и окружение в Postman, выбрать Run collection и сохранить общий итог с раскрытыми ошибками. Newman-протокол не называется скриншотом Postman.</p>
+</section><section id="report-4"><p class="source">TestingPS/Laba-3/report.md</p><h1>«Тропа»: UI-автоматизация и блокировка выпуска</h1>
+<p>Краснобриж Дмитрий Олегович, ПВ-233. Лабораторная №3 по тестированию ПО.<br />
+Основание: TestingPS/Laba-3.md. Цель: проверить пользовательские пути интернет-
+магазина и связать результаты с разрешением последующих стадий сборки.</p>
+<h2>Объект проверки</h2>
+<p>«Тропа» — учебный магазин туристического снаряжения. Стек: Flask, Jinja,
+SQLite и Waitress. Сервер формирует HTML, отдельной SPA-сборки нет.
+Каталог содержит четыре товара, цены определяются на сервере. Пользователь
+регистрируется, входит, ищет снаряжение, наполняет корзину, вводит адрес,
+оформляет заказ с оплатой при получении и выходит. Заказы сохраняются в SQLite.
+Реальный платёж и отправка товаров отсутствуют.</p>
+<p>Условие предлагает <a href="https://github.com/Sajid788/edgistify-Assignment">edgistify-Assignment</a>
+как возможную основу магазина. Его исходники не переносились: реализован
+собственный стенд с теми же обязательными пользовательскими сценариями.
+Авторство стороннего проекта не присваивается. Решение позволяет запускать
+лабораторную без MongoDB и внешнего сервера.</p>
+<h2>Page Object и сценарии</h2>
+<p>TrailPages в coursework/tests/e2e/test_journey.py скрывает регистрацию,
+заполнение учётных данных, вход и поиск. Ожидания остаются в сценариях:
+они читаются как требования. Используются роли и label, а не CSS-цепочки.
+У каждого аккаунта уникальный email; тесты не зависят от порядка выполнения.</p>
+<table>
+<thead>
+<tr>
+<th>Сценарий</th>
+<th>Проверяемый результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Регистрация</td>
+<td>Уведомление об успехе и переход ко входу</td>
+</tr>
+<tr>
+<td>Вход и выход</td>
+<td>Доступна история, после выхода защищённая страница ведёт на вход</td>
+</tr>
+<tr>
+<td>Поиск</td>
+<td>Одна карточка для компаса, сообщение для отсутствующего товара</td>
+</tr>
+<tr>
+<td>Корзина</td>
+<td>Термос добавлен, итог 2400; удаление оставляет пустую корзину</td>
+</tr>
+<tr>
+<td>Оформление</td>
+<td>Заказ рюкзака принят на 6500; корзина очищена</td>
+</tr>
+<tr>
+<td>Ошибочный пароль</td>
+<td>Вход отклонён, сообщение видно</td>
+</tr>
+</tbody>
+</table>
+<p>Результат: <strong>6 E2E PASS</strong>, Chromium. Протоколы: coursework/evidence/e2e-tests.txt
+и e2e.xml. Скриншот успешного заказа — ui-success.png, каталог — catalog.png.
+Отдельный ui_negative_control.py намеренно ищет отсутствующий заголовок:
+ожидание падает, сохраняется ui-negative-control.png и текст ошибки.
+Этот отрицательный контроль не входит в зелёный регрессионный набор.</p>
+<h2>Пирамида тестирования</h2>
+<pre><code class="language-text">          6 E2E (браузер)
+       6 HTTP integration
+      14 unit магазина
+</code></pre>
+<p>Для магазина: 14 unit проверяют поиск, суммы и отклонение неверной корзины;
+6 интеграционных проверяют HTTP, CSRF, авторизацию, запись заказа, изоляцию и
+перезапуск с той же БД; 6 E2E проверяют формы и навигацию в настоящем браузере.
+Интеграционный тест может содержать несколько HTTP-шагов; считаются собранные
+pytest cases, а не assertions. В учебном наборе верхние уровни сравнительно
+велики из-за шести обязательных пользовательских сценариев. При росте правил
+основное расширение должно происходить на unit-уровне. Ещё 27 unit доставки и
+15 unit расходов относятся к другим лабораторным и в пирамиду магазина не включены.</p>
+<h2>CI/CD</h2>
+<p>Workflow .github/workflows/ci.yml запускается на push и pull_request.
+Зависимости стадий: checks → build → integration → browser → release-candidate.
+Checks запускает lint, Python-тесты, coverage и Bandit; затем собирается
+архив исходников. HTTP integration повторяется как отдельный контроль после
+сборки; браузер проверяется перед разрешением release candidate.
+Публикации в production здесь нет. Coverage/XML/HTML, JUnit, screenshot и trace
+сохраняются через upload-artifact; для отчётов используется if: always().</p>
+<p>Порог coverage — <strong>80%</strong>, проверяются строки и ветви вместе. Фактически
+<strong>98,29%</strong> для общего Python-набора. Bandit JSON проверяется отдельным скриптом:
+HIGH/CRITICAL или повреждённый отчёт блокируют checks. npm audit дополнительно
+блокирует critical в инструментарии Newman. Во время подготовки найден
+уязвимый транзитивный handlebars; override на 4.7.10 убрал critical.
+В зависимостях Newman остались high/moderate (см. npm-audit.json); данный
+npm gate ограничен critical и не объявляет эти зависимости полностью безопасными.
+Bandit проверяет исходники и не заменяет проверку зависимостей Python.</p>
+<h2>Доказательства блокировки</h2>
+<p>Coursework/scripts/gate_demo.py создаёт временный мини-проект и выполняет
+три отрицательных контроля. Все вернули ненулевой код:</p>
+<table>
+<thead>
+<tr>
+<th>Контроль</th>
+<th>Механизм</th>
+<th>Следствие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Неверное unit-ожидание</td>
+<td>Падает pytest assertion</td>
+<td>Следующий локальный шаг запрещён</td>
+</tr>
+<tr>
+<td>Недостаточное покрытие</td>
+<td>coverage ниже 80</td>
+<td>Код завершения 1</td>
+</tr>
+<tr>
+<td>Critical finding</td>
+<td>Синтетическая запись CRITICAL в Bandit-формате</td>
+<td>Security gate: BLOCK</td>
+</tr>
+</tbody>
+</table>
+<p>Фактические выводы находятся в coursework/evidence/gate-controls.json.
+Синтетический finding проверяет обработчик порога, а не наличие реальной
+критической уязвимости в магазине. Зависимость needs в workflow пропускает
+build при падении checks. Hosted CI ещё не выполнялся: скриншоты GitHub
+с состоянием skipped и доказательство branch protection нельзя заменить
+локальным журналом. Для завершения внешней приёмки применить ci-cd.md.</p>
+<h2>Ответы на контрольные вопросы</h2>
+<ol>
+<li>Пирамида распределяет проверки по стоимости и скорости: много быстрых
+проверок правил, меньше интеграционных, немного сквозных. Это уменьшает
+время поиска причины и хрупкость набора.</li>
+<li>Page Object инкапсулирует экран и действия; Screenplay описывает акторов
+и задачи; data-driven тесты отделяют данные от сценариев. Здесь использованы
+Page Object и независимые примеры pytest.</li>
+<li>Quality gate — измеримый запрет перехода к следующей стадии. В отличие от
+уведомления он возвращает ошибку, а граф CI не запускает зависимые стадии.</li>
+<li>Unit дают раннюю обратную связь на каждый push; после сборки интеграционные
+проверяют стыки, перед выпуском E2E подтверждают пользовательский путь.
+В маленьком проекте HTTP-набор также выполняется в checks для быстрого обнаружения ошибок.</li>
+</ol>
+<p>Автоматизация делает проверку повторяемой; достоверность зависит от критериев,
+независимости данных и честного хранения упавших результатов. Шесть зелёных
+сценариев не доказывают пригодность магазина к коммерческой эксплуатации:
+cookie-корзина, отсутствие лимита попыток входа и локальный HTTP — ограничения стенда.</p>
+</section><section id="report-5"><p class="source">Specification/Laba-1/report.md</p><h1>Измерение качества: журнал личных расходов</h1>
+<p>Краснобриж Дмитрий Олегович, ПВ-233. Лабораторная по качеству ПО.<br />
+Цель — определить измеримые показатели небольшого Python-проекта и объяснить,
+какие выводы из них следуют. Основание: Specification/Laba-1.md.</p>
+<h2>Проблемы сложных систем</h2>
+<table>
+<thead>
+<tr>
+<th>Проблема</th>
+<th>Предлагаемое решение</th>
+<th>Метод или инструмент</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Требования расходятся с ожиданиями пользователя</td>
+<td>Формулировать наблюдаемые критерии и примеры до реализации</td>
+<td>Таблица решений, backlog, приёмочные сценарии</td>
+</tr>
+<tr>
+<td>Изменение одного правила вызывает ошибки в соседних функциях</td>
+<td>Выделить правила, сократить зависимости, запускать регрессию</td>
+<td>Модульные границы, pytest, CI</td>
+</tr>
+<tr>
+<td>Команда не видит накопление дефектов и сложности</td>
+<td>Снимать сопоставимые метрики, разбирать причины роста</td>
+<td>coverage.py, radon, трекинг замечаний</td>
+</tr>
+</tbody>
+</table>
+<h2>Выбор проекта и правила</h2>
+<p>Вместо калькулятора реализован журнал расходов: Entry хранит категорию и сумму
+в целых копейках, summarize группирует категории, считает остаток бюджета и
+состояние within/exact/over. Непустые названия нормализуются по пробелам и
+регистру; сумма должна быть положительным int, bool не принимается. Лимит
+неотрицательный int. Интерфейс — функции Python, графического UI нет.</p>
+<p>Отдельный маленький проект для измерения — этот же самостоятельный модуль
+coursework/budget/ledger.py. Тесты не входят в LOC измеряемого исходника.
+Собственная <a href="Specification/Laba-1/tasks.md">доска задач</a> используется как локальная система трекинга.
+Результаты задач подтверждаются исходником, тестами и машинным отчётом;
+фиктивные даты исправления дефектов не заполняются.</p>
+<h2>Методика и результаты</h2>
+<p>Из корня выполнить:</p>
+<pre><code class="language-bash">uv run pytest -v --cov --cov-report=json:artifacts/coverage.json
+uv run python coursework/scripts/metrics.py
+uv run radon cc -s coursework/budget/ledger.py
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Показатель</th>
+<th>Значение</th>
+<th>Основание и ограничение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOC</td>
+<td>34</td>
+<td>radon.raw: физические строки, включая пустые и документацию</td>
+</tr>
+<tr>
+<td>SLOC</td>
+<td>27</td>
+<td>Только исходный код по методике radon</td>
+</tr>
+<tr>
+<td>Сложность summarize</td>
+<td>6</td>
+<td>Radon: базовый путь, проверка limit, or, цикл, if/elif</td>
+</tr>
+<tr>
+<td>Сложность <strong>post_init</strong></td>
+<td>4</td>
+<td>Базовый путь и три условия валидации</td>
+</tr>
+<tr>
+<td>Найденные открытые дефекты</td>
+<td>0</td>
+<td>В пределах 15 выполненных тестов, не доказательство отсутствия ошибок</td>
+</tr>
+<tr>
+<td>Наблюдаемая плотность дефектов</td>
+<td>0 / 0.027 KLOC = 0</td>
+<td>Малая выборка, непригодна для сравнения команд</td>
+</tr>
+<tr>
+<td>Время реакции на дефект</td>
+<td>Не измерялось</td>
+<td>Нет реального зарегистрированного дефекта с временными отметками</td>
+</tr>
+<tr>
+<td>Покрытие строк</td>
+<td>26/26, 100%</td>
+<td>Исполняемые операторы coverage отличаются от SLOC radon</td>
+</tr>
+<tr>
+<td>Покрытие ветвей</td>
+<td>14/14, 100%</td>
+<td>JSON coverage, не оценка полноты требований</td>
+</tr>
+</tbody>
+</table>
+<p>Подсчёт V(G) для summarize: 1 + 1 (<code>if</code> limit) + 1 (<code>or</code>) + 1 (<code>for</code>) + 1
+(<code>if</code> spent) + 1 (<code>elif</code>) = 6. Radon учитывает логические операторы, поэтому
+сокращённая формула «число if + 1» здесь недостаточна. Значение проверяется
+повторным запуском инструмента; machine-readable результат находится в
+coursework/evidence/budget-metrics.json.</p>
+<p>Тесты проверяют нулевой бюджет, превышение на копейку, точное совпадение,
+остаток, слияние категорий, некорректные суммы и лимиты. Риски: тип категории
+считается str согласно аннотации, валюты не смешиваются, импорт файлов и
+параллельное редактирование не предусмотрены. Небольшая сложность и полное
+покрытие делают изменение правил контролируемым, но не заменяют уточнение
+контракта и независимую проверку требований.</p>
+</section><section id="report-6"><p class="source">Specification/Total/report.md</p><h1>Проектирование электронной библиотеки «Лист»</h1>
+<p>Лабораторная работа по дисциплине «Архитектура, проектирование и ППС».<br />
+Выполнил: Краснобриж Дмитрий Олегович, ПВ-233.<br />
+Основание: <a href="Specification/Total.md">исходное задание</a>. Дата: 14.12.2026.</p>
+<p>Цель — пройти путь от пользовательской проблемы до архитектуры, критериев
+приёмки и распределения работ. Здесь представлено проектирование; реализация
+библиотеки в объём итоговой работы не входит.</p>
+<p>«Лист» предназначен для небольшой университетской библиотеки: студенты ищут
+книги и резервируют экземпляры, библиотекарь оформляет выдачу и возврат.
+Сегодня наличие проверяется вручную, заявки теряются в сообщениях, а один
+экземпляр может быть обещан двум читателям. Система ведёт единый каталог,
+очередь резервирования и историю движения каждого физического экземпляра.
+Аудитория — студенты, библиотекари, администратор. Работа ведётся в браузере
+во внутренней сети, сервер Linux, PostgreSQL, до 300 активных читателей.
+Цифровые копии книг и оплата штрафов в первую версию не включены.</p>
+<h2>Требования и проверяемые результаты</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Название и описание действия</th>
+<th>Исполнитель</th>
+<th>Ожидаемый результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Войти с университетским идентификатором</td>
+<td>Читатель / сотрудник</td>
+<td>Сессия с ролью; неверные данные не дают доступ</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Найти книгу по автору, названию, ISBN</td>
+<td>Читатель</td>
+<td>Список карточек и количество доступных экземпляров</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Открыть карточку</td>
+<td>Читатель</td>
+<td>Описание, год, место хранения, состояние экземпляров</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Зарезервировать доступный экземпляр на 24 часа</td>
+<td>Читатель</td>
+<td>Один активный резерв; двойное бронирование исключено</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Отменить собственный резерв</td>
+<td>Читатель</td>
+<td>Экземпляр снова доступен, чужой резерв недоступен</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Выдать книгу по резерву</td>
+<td>Библиотекарь</td>
+<td>Зафиксированы читатель, экземпляр и срок возврата</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Принять возврат</td>
+<td>Библиотекарь</td>
+<td>Выдача закрыта; экземпляр доступен</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Просмотреть свои выдачи и сроки</td>
+<td>Читатель</td>
+<td>Только собственные данные, просроченные выделены</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Добавить книгу и экземпляры</td>
+<td>Библиотекарь</td>
+<td>ISBN проверен, каждому экземпляру назначен инвентарный номер</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Изменить роли и заблокировать аккаунт</td>
+<td>Администратор</td>
+<td>Новое право действует при следующей проверке доступа</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Просмотреть журнал операций</td>
+<td>Администратор</td>
+<td>Фильтр по времени, субъекту, экземпляру; журнал не редактируется через UI</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Категория</th>
+<th>Измеримый критерий и проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>Надёжность</td>
+<td>Суточная резервная копия, RPO ≤24 ч, RTO ≤2 ч; восстановление на отдельном стенде раз в месяц</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>Производительность</td>
+<td>При 100 одновременных читателях p95 поиска ≤500 мс на каталоге 50 000 книг; нагрузочный тест</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Безопасность</td>
+<td>HTTPS, серверная проверка роли, CSRF, хеширование паролей; негативные тесты доступа</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Масштабирование</td>
+<td>До 3 stateless экземпляров приложения с общей БД; проверка при смене экземпляра</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Эксплуатация</td>
+<td>Linux, PostgreSQL, актуальный браузер, ежедневный контроль свободного места</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Согласованность</td>
+<td>Два конкурентных резерва одного экземпляра: ровно один успешен; транзакционный тест</td>
+</tr>
+</tbody>
+</table>
+<p>Это целевые требования к будущему продукту, а не результаты проведённых измерений.</p>
+<h2>Монолитная модель</h2>
+<pre><code class="language-mermaid">flowchart LR
+    Browser[Браузер читателя и сотрудника] --&gt; App[Единое приложение]
+    App --&gt; Catalog[Модуль каталога]
+    App --&gt; Circulation[Резервы и выдачи]
+    App --&gt; Accounts[Пользователи и роли]
+    Catalog &amp; Circulation &amp; Accounts --&gt; DB[(PostgreSQL)]
+    App --&gt; Timer[Периодическая отмена просроченных резервов]
+</code></pre>
+<p>Один релиз включает маршруты, шаблоны, бизнес-правила и SQL-доступ. Каталог,
+резервы и выдачи обращаются к общей БД через транзакции. Развёртывание — один
+контейнер приложения и отдельная БД. Миграции выполняются перед обновлением.
+Плюсы: единая транзакция резервирования, простой rollback кода, небольшие
+операционные затраты. Минусы: общий релиз модулей, сбой процесса затрагивает
+все функции, сложнее независимо масштабировать поиск.</p>
+<h2>Микросервисная модель</h2>
+<table>
+<thead>
+<tr>
+<th>Сервис</th>
+<th>Назначение и функции</th>
+<th>Собственные данные</th>
+<th>Связь</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>Вход, роли, блокировка</td>
+<td>Учётные записи, сессии</td>
+<td>HTTP к шлюзу, событие UserBlocked</td>
+</tr>
+<tr>
+<td>Catalog</td>
+<td>Поиск и библиография</td>
+<td>Книги, авторы, ISBN</td>
+<td>HTTP; событие BookUpdated</td>
+</tr>
+<tr>
+<td>Circulation</td>
+<td>Резерв, выдача, возврат</td>
+<td>Экземпляры, резервы, выдачи</td>
+<td>HTTP; события LoanCreated, LoanClosed</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>Напоминания о возврате</td>
+<td>Очередь доставки, статусы попыток</td>
+<td>Потребитель событий, SMTP</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>История действий</td>
+<td>Неизменяемые записи аудита</td>
+<td>Асинхронный потребитель событий</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-mermaid">flowchart TD
+    UI[Браузер] --&gt; Gateway[API Gateway]
+    Gateway --&gt; Identity[Identity]
+    Gateway --&gt; Catalog[Catalog]
+    Gateway --&gt; Circulation[Circulation]
+    Identity --&gt; U[(Users DB)]
+    Catalog --&gt; C[(Catalog DB)]
+    Circulation --&gt; L[(Loans DB)]
+    Circulation --&gt; Bus[Брокер событий]
+    Identity --&gt; Bus
+    Bus --&gt; Notifications[Notifications]
+    Bus --&gt; Audit[Audit]
+</code></pre>
+<p>Экземпляры и резервы остаются в одном сервисе, чтобы избежать распределённой
+транзакции на самом опасном участке. События публикуются через outbox;
+обработчики идемпотентны по event_id. Доставка уведомления допускает повторы,
+выдача книги — нет. Каждый сервис поставляется отдельно, имеет свою БД и
+health check. Преимущество — независимый выпуск и масштабирование. Недостаток —
+брокер, трассировка, согласование контрактов, обработка недоставленных событий.
+Для университетского проекта цена сопровождения превышает пользу.</p>
+<h2>Многослойная модель и выбор</h2>
+<pre><code class="language-mermaid">flowchart TD
+    Presentation[Представление: HTML, HTTP, DTO] --&gt; UseCases[Сценарии: reserve / lend / return]
+    UseCases --&gt; Domain[Правила: сроки, лимиты, переходы состояний]
+    UseCases --&gt; Repository[Репозитории и транзакции]
+    Repository --&gt; DB[(PostgreSQL)]
+</code></pre>
+<p>Представление отвечает за формат, формы и вывод ошибок. Сценарии проверяют
+права, запускают доменные правила и определяют границы транзакций. Доступ к
+данным инкапсулирует SQL и блокировки строк. UI не меняет таблицы напрямую.
+Выбран слоистый монолит: это один способ поставки с явными внутренними слоями.
+Для резерва сценарий блокирует строку экземпляра, проверяет доступность,
+создаёт резерв и фиксирует транзакцию; уникальный индекс запрещает два активных
+резерва независимо от ошибок приложения.</p>
+<p>Основные сущности: Book(id, isbn, title), Copy(id, book_id, inventory_no, state),
+Reader(id, role), Reservation(id, copy_id, reader_id, expires_at, state),
+Loan(id, copy_id, reader_id, due_at, returned_at), AuditEvent(id, actor, action, at).
+Инвентарный номер уникален; удаление книги с активной выдачей запрещено.
+Истечение резерва проверяется и фоновым заданием, и в транзакции новой заявки.</p>
+<h2>Команда и ответственность</h2>
+<p>Фактический автор документа — Краснобриж Д. О. Следующая команда является
+планом разработки, а не списком участвовавших людей.</p>
+<table>
+<thead>
+<tr>
+<th>Участник</th>
+<th>Роли</th>
+<th>Обязанности и задачи</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Руководитель, аналитик</td>
+<td>Границы, F/N, приёмка, приоритеты B01–B04</td>
+<td>Согласованные требования, план</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Frontend-разработчик</td>
+<td>Каталог, кабинет, рабочее место B05–B09</td>
+<td>Доступные страницы и формы</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Backend, разработчик БД</td>
+<td>Схема, миграции, транзакции B10–B17</td>
+<td>API, целостность данных</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Тестировщик, DevOps</td>
+<td>Проверки, CI, backup B18–B24</td>
+<td>Отчёты и воспроизводимый выпуск</td>
+</tr>
+</tbody>
+</table>
+<p>Автор требования определяет критерий; разработчик прикладывает проверку;
+тестировщик воспроизводит результат. Для учебного исполнения роли совмещаются.
+<a href="Specification/Total/kanban.md">Доска задач</a> и <a href="Specification/Total/technical-specification.md">техническое задание</a>
+содержат детальный план и порядок приёмки.</p>
+<p>Вывод: главный архитектурный риск библиотеки — конкурентная выдача одного
+экземпляра. Выбранная модель решает его локальной транзакцией и ограничением
+БД; микросервисы остаются возможным вариантом при росте команды и нагрузки.</p>
+</section><section id="report-7"><p class="source">Specification/Total/technical-specification.md</p><h1>Техническое задание: электронная библиотека «Лист»</h1>
+<p>Краснобриж Дмитрий Олегович, ПВ-233. Учебная структура разделов по условию,
+ссылающемуся на ГОСТ 34.602-89; юридическое соответствие стандарту не заявляется.</p>
+<h2>1. Введение</h2>
+<p>АС «Лист» — браузерная система каталога, резервирования и выдачи печатных книг
+университетской библиотеки. Заказчик в учебной модели — библиотека университета.</p>
+<h2>2. Основания для разработки</h2>
+<p>Лабораторное задание Specification/Total.md; потребность в едином учёте
+экземпляров. Согласование реального внедрения за рамками учебного проекта.</p>
+<h2>3. Назначение и цели создания</h2>
+<p>Сократить ручной поиск доступных экземпляров, исключить конфликтующие резервы,
+сделать сроки возврата видимыми читателю. Целевой эффект проверяется на сценариях
+поиска, резерва, выдачи и возврата; экономические показатели не выдумываются.</p>
+<h2>4. Требования к системе</h2>
+<p>Функции F1–F11 и критерии N1–N6 определены в report.md и являются частью ТЗ.
+Состояния экземпляра: available → reserved → loaned → available.
+Отмена и истечение резерва возвращают available. Выдавать может только
+библиотекарь; отменять резерв может его владелец или библиотекарь.
+Максимум 5 активных выдач и 2 резерва у читателя. Срок выдачи — 14 суток,
+резерва — 24 часа, время хранится в UTC. Запрос при превышении лимита
+отклоняется без частичного изменения данных.</p>
+<p>Надёжность: транзакции, ежедневный backup, проверка восстановления, журнал
+ошибок без паролей. Производительность: N2 на фиксированном наборе данных.
+Безопасность: роли reader/librarian/admin, запрет прямого доступа к чужим выдачам,
+ограничение попыток входа, закрытые административные маршруты. Передача только
+по HTTPS. Эксплуатация: Linux, PostgreSQL; мониторинг БД и срока сертификата.
+Начальная конфигурация стенда: 2 vCPU, 4 GB RAM, 20 GB диска; подтверждается
+нагрузочным тестированием до внедрения. Масштабирование — N4.</p>
+<h2>5. Состав и содержание работ</h2>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Содержание</th>
+<th>Результат</th>
+<th>Плановая длительность</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Анализ</td>
+<td>Интервью, границы, критерии</td>
+<td>Требования и прототип</td>
+<td>1 неделя</td>
+</tr>
+<tr>
+<td>Проектирование</td>
+<td>Слои, схема, конкурентность</td>
+<td>ТЗ, ER-модель, ADR</td>
+<td>1 неделя</td>
+</tr>
+<tr>
+<td>Реализация</td>
+<td>Каталог, кабинеты, выдачи</td>
+<td>Версия на стенде</td>
+<td>3 недели</td>
+</tr>
+<tr>
+<td>Проверка</td>
+<td>Unit, HTTP, конкурентность, нагрузка</td>
+<td>Протоколы и исправления</td>
+<td>1 неделя</td>
+</tr>
+<tr>
+<td>Ввод</td>
+<td>Backup, инструкции, демонстрация</td>
+<td>Кандидат для приёмки</td>
+<td>1 неделя</td>
+</tr>
+</tbody>
+</table>
+<p>Это оценка плана, не табель фактически затраченного времени.</p>
+<h2>6. Порядок контроля и приёмки</h2>
+<p>На стенде создать двух читателей, сотрудника, 10 книг и 20 экземпляров.
+Проверить F1–F11. Два параллельных запроса на один экземпляр должны дать ровно
+один резерв; второй получает понятный отказ. Чужие выдачи недоступны.
+После восстановления backup состав активных выдач совпадает с контрольной копией.
+Нагрузочный тест проверяет N2, отчёт содержит p95, нагрузку и параметры стенда.
+Критические дефекты блокируют приёмку. Ответственный аналитик сверяет критерии,
+тестировщик прикладывает протокол, заказчик утверждает демонстрацию.</p>
+<h2>7. Требования к документации</h2>
+<p>README развёртывания, руководство библиотекаря, модель данных, каталог требований,
+решение об архитектуре, тест-план и протоколы, инструкция backup/restore,
+журнал известных ограничений. Изменения функций сопровождаются обновлением критериев.</p>
+<h2>8. Источники разработки</h2>
+<p>Specification/Total.md — первичное условие. Report.md — модель и требования.
+Kanban.md — план реализации. Указание ГОСТ взято из учебного задания; настоящая
+работа использует предписанные им восемь разделов.</p>
+</section><section id="report-8"><p class="source">Specification/Total/kanban.md</p><h1>Kanban: план библиотеки «Лист»</h1>
+<p>Колонки: Backlog → To Do → In Progress → Code Review → Testing → Done.
+Это локальная таблица трекинга. Выполнены документы; код будущей библиотеки не выдаётся за готовый.
+WIP: In Progress ≤2, Code Review ≤2. Перевод в Done требует критерия и проверки.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Задача</th>
+<th>Роль</th>
+<th>Зависит от</th>
+<th>Критерий Done</th>
+<th>Колонка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>Уточнить аудиторию</td>
+<td>A</td>
+<td>—</td>
+<td>Описание пользователей</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>Описать F1–F11</td>
+<td>A</td>
+<td>B01</td>
+<td>Таблица с результатами</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>Утвердить N1–N6</td>
+<td>A</td>
+<td>B02</td>
+<td>Измеримые критерии</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>Согласовать модель состояний</td>
+<td>A</td>
+<td>B03</td>
+<td>Диаграмма переходов</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>Прототип каталога</td>
+<td>B</td>
+<td>B04</td>
+<td>Три экрана</td>
+<td>To Do</td>
+</tr>
+<tr>
+<td>B06</td>
+<td>Форма входа</td>
+<td>B</td>
+<td>B05</td>
+<td>Ошибка входа видна</td>
+<td>To Do</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>Карточка книги</td>
+<td>B</td>
+<td>B06</td>
+<td>Наличие и полка видны</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>Кабинет читателя</td>
+<td>B</td>
+<td>B07</td>
+<td>Видны собственные выдачи</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>Экран библиотекаря</td>
+<td>B</td>
+<td>B08</td>
+<td>Доступна выдача по резерву</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>Создать миграции</td>
+<td>C</td>
+<td>B09</td>
+<td>Миграция вверх и вниз</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B11</td>
+<td>Репозиторий книг</td>
+<td>C</td>
+<td>B10</td>
+<td>CRUD проверен</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B12</td>
+<td>Учётные записи и роли</td>
+<td>C</td>
+<td>B11</td>
+<td>Чужая роль запрещена</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B13</td>
+<td>Поиск каталога</td>
+<td>C</td>
+<td>B12</td>
+<td>Поиск по трём полям</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B14</td>
+<td>Резервирование с блокировкой</td>
+<td>C</td>
+<td>B13</td>
+<td>Из двух запросов один успех</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B15</td>
+<td>Отмена и истечение резервов</td>
+<td>C</td>
+<td>B14</td>
+<td>Экземпляр освобождён</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B16</td>
+<td>Выдача и возврат</td>
+<td>C</td>
+<td>B15</td>
+<td>История сохранена</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B17</td>
+<td>Журнал аудита</td>
+<td>C</td>
+<td>B16</td>
+<td>Событие содержит actor и at</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B18</td>
+<td>Unit для состояний</td>
+<td>D</td>
+<td>B17</td>
+<td>Все переходы проверены</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B19</td>
+<td>HTTP для прав доступа</td>
+<td>D</td>
+<td>B18</td>
+<td>Чужие данные недоступны</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B20</td>
+<td>Тест конкурентного резерва</td>
+<td>D</td>
+<td>B19</td>
+<td>Нет двойного резерва</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B21</td>
+<td>Нагрузочный профиль</td>
+<td>D</td>
+<td>B20</td>
+<td>p95 укладывается в N2</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B22</td>
+<td>CI и отчёты</td>
+<td>D</td>
+<td>B21</td>
+<td>Падение теста блокирует выпуск</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B23</td>
+<td>Backup и восстановление</td>
+<td>D</td>
+<td>B22</td>
+<td>Копия восстановлена</td>
+<td>Backlog</td>
+</tr>
+<tr>
+<td>B24</td>
+<td>Демонстрация приёмки</td>
+<td>D</td>
+<td>B23</td>
+<td>F1–F11 продемонстрированы</td>
+<td>Backlog</td>
+</tr>
+</tbody>
+</table>
+</section></main></html>

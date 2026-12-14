@@ -1,0 +1,1350 @@
+{
+  "info": {
+    "name": "LabAPI_Krasnobrizh",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "BK-01 Health probe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ping",
+            "description": "BK-01: Health probe. Категория: positive. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "BK-02 Issue access token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth",
+            "description": "BK-02: Issue access token. Категория: positive. Вход: {\"username\": \"admin\", \"password\": \"password123\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"password123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Token is a string\", () => pm.expect(pm.response.json().token).a(\"string\"));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.token) pm.environment.set(\"token\", data.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-03 Reject wrong username",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth",
+            "description": "BK-03: Reject wrong username. Категория: negative. Вход: {\"username\": \"invalid\", \"password\": \"password123\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"invalid\", \"password\": \"password123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Authentication denied\", () => pm.expect(pm.response.json()).property(\"reason\", \"Bad credentials\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-04 Reject wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth",
+            "description": "BK-04: Reject wrong password. Категория: negative. Вход: {\"username\": \"admin\", \"password\": \"invalid\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"invalid\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Authentication denied\", () => pm.expect(pm.response.json()).property(\"reason\", \"Bad credentials\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "BK-05 Create trip",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-05: Create trip. Категория: positive. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Payload round trip\", () => pm.expect(pm.response.json().booking.totalprice).eql(675));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"bookingId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-06 Find booking by surname",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking?lastname=Krasnobrizh",
+            "description": "BK-06: Find booking by surname. Категория: positive. Вход: null. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Created booking found\", () => pm.expect(pm.response.json().map(x => x.bookingid)).include(Number(pm.environment.get(\"bookingId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-07 Read trip",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-07: Read trip. Категория: positive. Вход: null. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Surname preserved\", () => pm.expect(pm.response.json().lastname).eql(\"Krasnobrizh\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-08 Replace trip",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-08: Replace trip. Категория: positive. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 810, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 810, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Price replaced\", () => pm.expect(pm.response.json().totalprice).eql(810));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-09 Change extras",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-09: Change extras. Категория: positive. Вход: {\"additionalneeds\": \"Dinner\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"additionalneeds\": \"Dinner\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Extras updated\", () => pm.expect(pm.response.json().additionalneeds).eql(\"Dinner\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-10 Read persisted update",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-10: Read persisted update. Категория: positive. Вход: null. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "pm.test(\"Both changes persisted\", () => { const x=pm.response.json(); pm.expect(x.totalprice).eql(810); pm.expect(x.additionalneeds).eql(\"Dinner\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-11 Unauthenticated update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-11: Unauthenticated update. Категория: negative. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 810, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 403; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 810, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-12 Forged token",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token=not-a-token"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-12: Forged token. Категория: negative. Вход: {\"totalprice\": 1}. Ожидается HTTP 403; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"totalprice\": 1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-13 Unknown id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/2147483647",
+            "description": "BK-13: Unknown id. Категория: negative. Вход: null. Ожидается HTTP 404; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-14 Broken JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-14: Broken JSON. Категория: negative. Вход: \"{\\\"firstname\\\":\". Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-15 Price is a string",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-15: Price is a string. Категория: negative. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": \"wrong\", \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": \"wrong\", \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-16 Cleanup: Price is a string",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-16: Cleanup: Price is a string. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-17 Required fields missing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-17: Required fields missing. Категория: negative. Вход: {\"firstname\": \"Dmitry\"}. Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-18 Cleanup: Required fields missing",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-18: Cleanup: Required fields missing. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-19 Empty names",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-19: Empty names. Категория: boundary. Вход: {\"firstname\": \"\", \"lastname\": \"\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"\", \"lastname\": \"\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-20 Cleanup: Empty names",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-20: Cleanup: Empty names. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-21 Long surname 1200 chars",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-21: Long surname 1200 chars. Категория: boundary. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-22 Cleanup: Long surname 1200 chars",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-22: Cleanup: Long surname 1200 chars. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-23 Zero price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-23: Zero price. Категория: boundary. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 0, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 0, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-24 Cleanup: Zero price",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-24: Cleanup: Zero price. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-25 Negative price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-25: Negative price. Категория: boundary. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": -675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": -675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-26 Cleanup: Negative price",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-26: Cleanup: Negative price. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-27 Large price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-27: Large price. Категория: boundary. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 1000000000, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 200; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 1000000000, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-11\", \"checkout\": \"2027-06-18\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-28 Cleanup: Large price",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-28: Cleanup: Large price. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-29 Reversed stay",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-29: Reversed stay. Категория: boundary. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-18\", \"checkout\": \"2027-06-11\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-06-18\", \"checkout\": \"2027-06-11\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-30 Cleanup: Reversed stay",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-30: Cleanup: Reversed stay. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-31 Invalid date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking",
+            "description": "BK-31: Invalid date. Категория: boundary. Вход: {\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"June someday\", \"checkout\": \"bad-date\"}, \"additionalneeds\": \"Late arrival\"}. Ожидается HTTP 400; проверки ниже фиксируют контракт, расхождения не маскируются.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\": \"Dmitry\", \"lastname\": \"Krasnobrizh\", \"totalprice\": 675, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"June someday\", \"checkout\": \"bad-date\"}, \"additionalneeds\": \"Late arrival\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"probeId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.bookingid) pm.environment.set(\"probeId\", data.bookingid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-32 Cleanup: Invalid date",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{probeId}}",
+            "description": "BK-32: Cleanup: Invalid date. Категория: cleanup. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"probeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-33 Delete own trip",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-33: Delete own trip. Категория: positive. Вход: null. Ожидается HTTP 201; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-34 Read deleted trip",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-34: Read deleted trip. Категория: negative. Вход: null. Ожидается HTTP 404; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BK-35 Repeat delete",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "BK-35: Repeat delete. Категория: negative. Вход: null. Ожидается HTTP 405; проверки ниже фиксируют контракт, расхождения не маскируются."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Response within 5 seconds\", () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test(\"Response body present\", () => pm.expect(pm.response.text().length).above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

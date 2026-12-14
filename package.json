@@ -1,0 +1,14 @@
+{
+  "name": "krasnobrizh-api-lab",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "newman": "6.2.3"
+  },
+  "scripts": {
+    "test:api": "newman run coursework/api/LabAPI_Krasnobrizh.postman_collection.json -e coursework/api/local.postman_environment.json --reporters cli,json --reporter-json-export artifacts/newman-raw.json --timeout-request 15000"
+  },
+  "overrides": {
+    "handlebars": "4.7.10"
+  }
+}

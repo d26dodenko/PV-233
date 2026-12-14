@@ -1,0 +1,62 @@
+Ожидаемое падение проверки ошибочного локатора: Locator expected to be visible
+Actual value: None
+Error: element(s) not found
+Call log:
+  - Expect "to_be_visible" get_by_role("heading", name="Несуществующий товар") with timeout 1000ms
+  - waiting for get_by_role("heading", name="Несуществующий товар")
+
+Aria snapshot:
+- complementary:
+  - link "↟ ТРОПА":
+    - /url: /
+  - paragraph: Меньше вещей. Больше открытий.
+  - navigation:
+    - link "Снаряжение":
+      - /url: /
+    - link "Войти":
+      - /url: /login
+    - link "Регистрация":
+      - /url: /register
+  - text: Полевой каталог / 2026 Учебный проект Краснобриж Д. О. · ПВ-233
+- main:
+  - paragraph: 01 / СОБИРАЕМСЯ В ПУТЬ
+  - heading "За пределы привычного." [level=1]:
+    - text: За пределы
+    - emphasis: привычного.
+  - paragraph: Надёжные спутники для маленьких экспедиций.
+  - text: Найти снаряжение
+  - textbox "Найти снаряжение":
+    - /placeholder: Например, компас
+  - button "Найти"
+  - article:
+    - text: ◈
+    - paragraph: Навигация
+    - heading "Компас Север" [level=2]
+    - paragraph: 1200 ₽
+    - text: Количество
+    - spinbutton "Количество": "1"
+    - button "В корзину"
+  - article:
+    - text: ▥
+    - paragraph: В лагере
+    - heading "Термос Рассвет" [level=2]
+    - paragraph: 2400 ₽
+    - text: Количество
+    - spinbutton "Количество": "1"
+    - button "В корзину"
+  - article:
+    - text: ◉
+    - paragraph: Освещение
+    - heading "Фонарь Перевал" [level=2]
+    - paragraph: 1800 ₽
+    - text: Количество
+    - spinbutton "Количество": "1"
+    - button "В корзину"
+  - article:
+    - text: ▧
+    - paragraph: В пути
+    - heading "Рюкзак Тайга" [level=2]
+    - paragraph: 6500 ₽
+    - text: Количество
+    - spinbutton "Количество": "1"
+    - button "В корзину"

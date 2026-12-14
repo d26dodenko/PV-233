@@ -1,0 +1,442 @@
+[
+  {
+    "id": "BK-01",
+    "name": "Health probe",
+    "method": "GET",
+    "path": "/ping",
+    "category": "positive",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-02",
+    "name": "Issue access token",
+    "method": "POST",
+    "path": "/auth",
+    "category": "positive",
+    "expected": 200,
+    "body": {
+      "username": "admin",
+      "password": "password123"
+    }
+  },
+  {
+    "id": "BK-03",
+    "name": "Reject wrong username",
+    "method": "POST",
+    "path": "/auth",
+    "category": "negative",
+    "expected": 200,
+    "body": {
+      "username": "invalid",
+      "password": "password123"
+    }
+  },
+  {
+    "id": "BK-04",
+    "name": "Reject wrong password",
+    "method": "POST",
+    "path": "/auth",
+    "category": "negative",
+    "expected": 200,
+    "body": {
+      "username": "admin",
+      "password": "invalid"
+    }
+  },
+  {
+    "id": "BK-05",
+    "name": "Create trip",
+    "method": "POST",
+    "path": "/booking",
+    "category": "positive",
+    "expected": 200,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 675,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-06",
+    "name": "Find booking by surname",
+    "method": "GET",
+    "path": "/booking?lastname=Krasnobrizh",
+    "category": "positive",
+    "expected": 200,
+    "body": null
+  },
+  {
+    "id": "BK-07",
+    "name": "Read trip",
+    "method": "GET",
+    "path": "/booking/{{bookingId}}",
+    "category": "positive",
+    "expected": 200,
+    "body": null
+  },
+  {
+    "id": "BK-08",
+    "name": "Replace trip",
+    "method": "PUT",
+    "path": "/booking/{{bookingId}}",
+    "category": "positive",
+    "expected": 200,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 810,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-09",
+    "name": "Change extras",
+    "method": "PATCH",
+    "path": "/booking/{{bookingId}}",
+    "category": "positive",
+    "expected": 200,
+    "body": {
+      "additionalneeds": "Dinner"
+    }
+  },
+  {
+    "id": "BK-10",
+    "name": "Read persisted update",
+    "method": "GET",
+    "path": "/booking/{{bookingId}}",
+    "category": "positive",
+    "expected": 200,
+    "body": null
+  },
+  {
+    "id": "BK-11",
+    "name": "Unauthenticated update",
+    "method": "PUT",
+    "path": "/booking/{{bookingId}}",
+    "category": "negative",
+    "expected": 403,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 810,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-12",
+    "name": "Forged token",
+    "method": "PATCH",
+    "path": "/booking/{{bookingId}}",
+    "category": "negative",
+    "expected": 403,
+    "body": {
+      "totalprice": 1
+    }
+  },
+  {
+    "id": "BK-13",
+    "name": "Unknown id",
+    "method": "GET",
+    "path": "/booking/2147483647",
+    "category": "negative",
+    "expected": 404,
+    "body": null
+  },
+  {
+    "id": "BK-14",
+    "name": "Broken JSON",
+    "method": "POST",
+    "path": "/booking",
+    "category": "negative",
+    "expected": 400,
+    "body": "{\"firstname\":"
+  },
+  {
+    "id": "BK-15",
+    "name": "Price is a string",
+    "method": "POST",
+    "path": "/booking",
+    "category": "negative",
+    "expected": 400,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": "wrong",
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-16",
+    "name": "Cleanup: Price is a string",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-17",
+    "name": "Required fields missing",
+    "method": "POST",
+    "path": "/booking",
+    "category": "negative",
+    "expected": 400,
+    "body": {
+      "firstname": "Dmitry"
+    }
+  },
+  {
+    "id": "BK-18",
+    "name": "Cleanup: Required fields missing",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-19",
+    "name": "Empty names",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 400,
+    "body": {
+      "firstname": "",
+      "lastname": "",
+      "totalprice": 675,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-20",
+    "name": "Cleanup: Empty names",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-21",
+    "name": "Long surname 1200 chars",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 200,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+      "totalprice": 675,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-22",
+    "name": "Cleanup: Long surname 1200 chars",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-23",
+    "name": "Zero price",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 200,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 0,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-24",
+    "name": "Cleanup: Zero price",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-25",
+    "name": "Negative price",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 400,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": -675,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-26",
+    "name": "Cleanup: Negative price",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-27",
+    "name": "Large price",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 200,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 1000000000,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-11",
+        "checkout": "2027-06-18"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-28",
+    "name": "Cleanup: Large price",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-29",
+    "name": "Reversed stay",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 400,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 675,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "2027-06-18",
+        "checkout": "2027-06-11"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-30",
+    "name": "Cleanup: Reversed stay",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-31",
+    "name": "Invalid date",
+    "method": "POST",
+    "path": "/booking",
+    "category": "boundary",
+    "expected": 400,
+    "body": {
+      "firstname": "Dmitry",
+      "lastname": "Krasnobrizh",
+      "totalprice": 675,
+      "depositpaid": false,
+      "bookingdates": {
+        "checkin": "June someday",
+        "checkout": "bad-date"
+      },
+      "additionalneeds": "Late arrival"
+    }
+  },
+  {
+    "id": "BK-32",
+    "name": "Cleanup: Invalid date",
+    "method": "DELETE",
+    "path": "/booking/{{probeId}}",
+    "category": "cleanup",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-33",
+    "name": "Delete own trip",
+    "method": "DELETE",
+    "path": "/booking/{{bookingId}}",
+    "category": "positive",
+    "expected": 201,
+    "body": null
+  },
+  {
+    "id": "BK-34",
+    "name": "Read deleted trip",
+    "method": "GET",
+    "path": "/booking/{{bookingId}}",
+    "category": "negative",
+    "expected": 404,
+    "body": null
+  },
+  {
+    "id": "BK-35",
+    "name": "Repeat delete",
+    "method": "DELETE",
+    "path": "/booking/{{bookingId}}",
+    "category": "negative",
+    "expected": 405,
+    "body": null
+  }
+]
