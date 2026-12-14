@@ -1,6 +1,6 @@
 # CI/CD: GitHub Actions и GitLab CI с блокирующими quality gates
 
-**Работа:** третья по имени файла `TestingPS/Laba-3.md`, №4 по заголовку.
+**Работа:** третья по имени файла `TestingPS/Laba-3.md`, №3 по заголовку текущей `main`.
 **Выполнил:** Мороз Роман, ПВ-233. **Дата:** 26.11.2026.
 
 Конфигурации: [GitHub Actions](../../.github/workflows/ci.yml),
