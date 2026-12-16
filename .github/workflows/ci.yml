@@ -39,6 +39,7 @@ jobs:
       # Для реальных тестов замените блок на: npm test -- --coverage
       - name: Run Unit Tests + Coverage gate
         run: |
+          exit 1
           echo "=== Unit tests (frontend) ==="
           COVERAGE=85
           echo "Coverage: ${COVERAGE}%"
