@@ -135,29 +135,29 @@ push / pull_request
 
 ### 5.1 Unit-тест упал → следующие стадии skipped
 
-![Unit fail → skipped](img/05_unit_fail_skipped.png)
+![Unit fail → skipped](img/05_unit_fail_skipped.jpg)
 
 ### 5.2 Coverage < 80% валит пайплайн
 
-![Coverage gate fail](img/06_coverage_fail.png)
+![Coverage gate fail](img/06_coverage_fail.jpg)
 
 ### 5.3 E2E упал → build skipped
 
-![E2E fail](img/08_e2e_fail.png)
+![E2E fail](img/08_e2e_fail.jpg)
 
 ### 5.4 Critical vulnerability валит пайплайн (реальный аудит)
 
 Искусственная подмена не потребовалась: `npm audit --audit-level=critical` на исходных зависимостях магазина выявил реальные критические уязвимости, и job `security` завершился ошибкой, заблокировав `build`.
 
-![Security gate fail](img/07_security_fail.png)
+![Security gate fail](img/07_security_fail.jpg)
 
 ### 5.5 История запусков
 
-![История запусков CI](img/02_runs_list.png)
+![История запусков CI](img/02_runs_list.jpg)
 
 ### 5.6 Штатный зелёный прогон
 
-![Успешный прогон](img/01_pipeline_green.png)
+![Успешный прогон](img/01_pipeline_green.jpg)
 
 ---
 
@@ -185,7 +185,7 @@ E2E и security-гейты выявили реальные проблемы пр
 | `playwright-report` | HTML-отчёт Playwright | всегда |
 | `playwright-artifacts` | скриншоты/видео/trace упавших тестов | при падении e2e |
 
-Статус пайплайна вынесен в badge в `README.md` (привязан к ветке `reznik_bogdan`).
+[![CI](https://github.com/d26dodenko/PV-233/actions/workflows/ci.yml/badge.svg?branch=reznik_bogdan)](https://github.com/d26dodenko/PV-233/actions/workflows/ci.yml)
 
 ---
 
@@ -196,9 +196,9 @@ E2E и security-гейты выявили реальные проблемы пр
 - для ветки `main` включено правило: обязателен pull request и обязательны зелёные проверки CI (`lint-and-unit`, `integration`, `e2e`, `security`, `build`);
 - PR с красными проверками не_mergeable: кнопка merge заблокирована.
 
-![Branch protection](img/09_protection.png)
+![Branch protection](img/09_protection.jpg)
 
-![Заблокированный merge](img/10_pr_blocked.png)
+![Заблокированный merge](img/10_pr_blocked.jpg)
 
 ---
 
@@ -230,11 +230,11 @@ Page Object Model (использован), Page Factory, Screenplay, Component/
 
 | Файл | Содержание |
 |------|-----------|
-| `01_pipeline_green.png` | штатный зелёный прогон (5 job) |
-| `02_runs_list.png` | история запусков CI на ветке |
-| `05_unit_fail_skipped.png` | unit упал → остальные стадии skipped |
-| `06_coverage_fail.png` | coverage 70% < 80% → пайплайн упал |
-| `07_security_fail.png` | critical-уязвимости → security-gate упал |
-| `08_e2e_fail.png` | E2E упал → build skipped |
-| `09_protection.png` | настройки branch protection |
-| `10_pr_blocked.png` | PR с красными проверками, merge заблокирован |
+| `01_pipeline_green.jpg` | штатный зелёный прогон (5 job) |
+| `02_runs_list.jpg` | история запусков CI на ветке |
+| `05_unit_fail_skipped.jpg` | unit упал → остальные стадии skipped |
+| `06_coverage_fail.jpg` | coverage 70% < 80% → пайплайн упал |
+| `07_security_fail.jpg` | critical-уязвимости → security-gate упал |
+| `08_e2e_fail.jpg` | E2E упал → build skipped |
+| `09_protection.jpg` | настройки branch protection |
+| `10_pr_blocked.jpg` | PR с красными проверками, merge заблокирован |
