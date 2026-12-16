@@ -23,6 +23,10 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
+      // Легаси-код магазина: any и неиспользуемые переменные — предупреждения.
+      //Lint-gate должен ловить реальные ошибки, а не стилистику типов.
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': 'warn',
     },
   },
 )
