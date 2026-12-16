@@ -25,7 +25,7 @@ test.describe('E2E: интернет-магазин', () => {
     const signup = new SignupPage(page);
     await signup.open();
     await signup.register(fullName, email, password);
-    await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/nonexistent/, { timeout: 15000 });
   });
 
   test('TC-02: Вход в систему', async ({ page }) => {
